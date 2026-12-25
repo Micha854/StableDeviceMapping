@@ -1,0 +1,5 @@
+* text=auto
+*.py text eol=lf
+*.patch text eol=lf
+setup text eol=lf
+version text eol=lf

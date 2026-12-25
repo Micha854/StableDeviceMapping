@@ -1,0 +1,25 @@
+#!/bin/bash
+source "/data/SetupHelper/HelperResources/IncludeHelpers"
+
+if [ "$scriptAction" = NONE ]; then
+    echo "StableDeviceMapping (experimentell, keine Aktivierung durch Installation)"
+    standardActionPrompt
+fi
+
+if [ "$scriptAction" = INSTALL ]; then
+    if ! python3 -c 'import dbus, ctypes, fcntl' >/dev/null 2>&1; then
+        logMessage "StableDeviceMapping: Python-Abhaengigkeiten fehlen"
+        installFailed=true
+    elif ! python3 "$scriptDir/control.py" init; then
+        logMessage "StableDeviceMapping: MK3-Konfiguration nicht angelegt"
+        installFailed=true
+    fi
+fi
+
+if [ "$scriptAction" = UNINSTALL ]; then
+    python3 "$scriptDir/control.py" disable
+fi
+
+# SetupHelper owns the patch and reinstalls it after compatible OS updates.
+# No restart, no automatic enable, no modification of device settings.
+endScript INSTALL_FILES

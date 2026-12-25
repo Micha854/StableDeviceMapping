@@ -1,0 +1,16 @@
+--- start-mk2-dbus.sh.orig
++++ start-mk2-dbus.sh
+@@ -44,4 +44,12 @@
+ settings="/data/var/lib/mk2-dbus/mkxport${suffix}.settings"
+ mkdir -p $(dirname $settings)
+ 
+-start $args -t $type "$@" --settings $settings
++if [ "$product" = "MK3-USB_Interface" ] && [ "$tty" != "ttyUSB0" ] && \
++    [ -f "/data/conf/StableDeviceMapping/enable-experimental" ] && \
++    [ -x "/data/StableDeviceMapping/production_wrapper.py" ]; then
++    original_app=$app
++    app=/data/StableDeviceMapping/production_wrapper.py
++    start "$original_app" $args -t $type "$@" --settings "$settings"
++else
++    start $args -t $type "$@" --settings $settings
++fi
